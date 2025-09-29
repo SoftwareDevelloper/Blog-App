@@ -37,7 +37,7 @@ function App() {
     <BrowserRouter>
       <div className="App">
         <header className="App-header">
-          <Navbar isLoggedIn={token} role={role} />
+          <Navbar isLoggedIn={token} role={role} setToken={setToken} />
         </header>
         <div className="main">
           <Routes>

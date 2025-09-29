@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 
-const Navbar = ({isLoggedIn,role}) => {
+const Navbar = ({isLoggedIn,role,setToken}) => {
     return (
       <div>
         <nav className="bg-dark  fixed w-full z-20 top-0 start-0 border-b border-gray-200 dark:border-gray-600">

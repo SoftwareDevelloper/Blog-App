@@ -3,7 +3,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import icon_profile from "../../assests/admin.png";
 
-const Profile = (setToken) => {
+const Profile = ({ setToken }) => {
   const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
 
