@@ -1,17 +1,19 @@
-import { jwtDecode } from 'jwt-decode';
-import React, { useEffect, useState } from 'react';
-import icon_profile from '../../assests/admin.png';
+import { jwtDecode } from "jwt-decode";
+import React, { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import icon_profile from "../../assests/admin.png";
 
-const Profile = () => {
+const Profile = (setToken) => {
+  const navigate = useNavigate();
   const [isModalOpen, setIsModalOpen] = useState(false);
-  
-  const [users,setUsers] = useState([]);
+
+  const [users, setUsers] = useState([]);
   const [posts, setPosts] = useState([]);
   const [formData, setFormData] = useState({
-    title: '',
-    content: '',
-    category: '',
-    datepublished: '',
+    title: "",
+    content: "",
+    category: "",
+    datepublished: "",
   });
 
   const toggleModal = () => {
@@ -22,27 +24,33 @@ const Profile = () => {
     const { name, value } = e.target;
     setFormData({ ...formData, [name]: value });
   };
+  const handleLogout = () => {
+    localStorage.removeItem("auth-token");
+    setToken(null);
+    alert("You are logged out!");
+    navigate("/");
+  };
 
   const createPost = async (e) => {
-    e.preventDefault();  // Prevent default form submission
+    e.preventDefault(); // Prevent default form submission
 
-    const token = localStorage.getItem('auth-token');
-    let internoteId = '';
+    const token = localStorage.getItem("auth-token");
+    let internoteId = "";
 
     if (token) {
       const decodedToken = jwtDecode(token);
       internoteId = decodedToken.sub;
-      console.log('id of user:', internoteId);
+      console.log("id of user:", internoteId);
     }
 
     const { title, content, category, datepublished } = formData;
 
     fetch(`http://localhost:9000/Post/addPost/${internoteId}`, {
-      method: 'POST',
+      method: "POST",
       headers: {
-        Accept: 'application/json',
-        'auth-token': `${localStorage.getItem('auth-token')}`,
-        'Content-type': 'application/json',
+        Accept: "application/json",
+        "auth-token": `${localStorage.getItem("auth-token")}`,
+        "Content-type": "application/json",
       },
       body: JSON.stringify({
         user: internoteId,
@@ -54,55 +62,57 @@ const Profile = () => {
     })
       .then((response) => response.json())
       .then((data) => {
-        alert('Post created successfully');
+        alert("Post created successfully");
         console.log(data);
-        setPosts([...posts, data]);  
-        setIsModalOpen(false); 
+        setPosts([...posts, data]);
+        setIsModalOpen(false);
       })
-      .catch((error) => console.error('Error adding post:', error));
+      .catch((error) => console.error("Error adding post:", error));
   };
   useEffect(() => {
-    const token = localStorage.getItem('auth-token');
-    let internoteId = '';
+    const token = localStorage.getItem("auth-token");
+    let internoteId = "";
 
     if (token) {
       const decodedToken = jwtDecode(token);
       internoteId = decodedToken.sub;
-      console.log('id of user:', internoteId);
+      console.log("id of user:", internoteId);
     }
 
     fetch(`http://localhost:9000/Internote/GetInternote/${internoteId}`)
       .then((response) => response.json())
       .then((data) => {
-        console.log('User fetched:', data);
-          if (Array.isArray(data)) {
+        console.log("User fetched:", data);
+        if (Array.isArray(data)) {
           setUsers(data);
         } else {
-          setUsers([data]); 
+          setUsers([data]);
         }
       })
       .catch((error) => {
-        console.error('Error fetching user', error);
+        console.error("Error fetching user", error);
       });
   }, []);
 
-
   return (
     <>
-    {
-      users.map(user=>(
-        <div key={user.id} className="max-w-sm p-6 bg-dark border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700">
-        <div className="flex items-center gap-4">
-          <img className="w-10 h-10 rounded-full" src={icon_profile} alt="" />
-          <div className="font-medium dark:text-white">
-            <div>{user.fullName}</div>
-            <div className="text-sm text-gray-500 dark:text-gray-400"> {user.emailadress} </div>
+      {users.map((user) => (
+        <div
+          key={user.id}
+          className="max-w-sm p-6 bg-dark border border-gray-200 rounded-lg shadow-sm dark:bg-gray-800 dark:border-gray-700"
+        >
+          <div className="flex items-center gap-4">
+            <img className="w-10 h-10 rounded-full" src={icon_profile} alt="" />
+            <div className="font-medium dark:text-white">
+              <div>{user.fullName}</div>
+              <div className="text-sm text-gray-500 dark:text-gray-400">
+                {" "}
+                {user.emailadress}{" "}
+              </div>
+            </div>
           </div>
         </div>
-      </div>
-      ))
-    }
-     
+      ))}
 
       {/* Create Post Button */}
       <button
@@ -111,6 +121,13 @@ const Profile = () => {
         type="button"
       >
         Create Post
+      </button>
+      <button
+        onClick={handleLogout}
+        className="block text-white bg-red-700 hover:bg-red-800 focus:ring-4 focus:outline-none focus:ring-red-300 font-medium rounded-lg text-sm px-5 py-2.5 text-center dark:bg-red-600 dark:hover:bg-red-700 dark:focus:ring-red-800"
+        type="button"
+      >
+        Logout
       </button>
 
       {/* Modal for creating post */}
@@ -155,7 +172,10 @@ const Profile = () => {
             <div className="p-5">
               <form onSubmit={createPost} className="max-w-sm mx-auto">
                 <div className="mb-5">
-                  <label htmlFor="title" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                  <label
+                    htmlFor="title"
+                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >
                     Title
                   </label>
                   <input
@@ -170,7 +190,10 @@ const Profile = () => {
                 </div>
 
                 <div className="mb-5">
-                  <label htmlFor="content" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                  <label
+                    htmlFor="content"
+                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >
                     Content
                   </label>
                   <textarea
@@ -184,7 +207,10 @@ const Profile = () => {
                 </div>
 
                 <div className="mb-5">
-                  <label htmlFor="category" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                  <label
+                    htmlFor="category"
+                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >
                     Category
                   </label>
                   <input
@@ -199,7 +225,10 @@ const Profile = () => {
                 </div>
 
                 <div className="mb-5">
-                  <label htmlFor="datePublished" className="block mb-2 text-sm font-medium text-gray-900 dark:text-white">
+                  <label
+                    htmlFor="datePublished"
+                    className="block mb-2 text-sm font-medium text-gray-900 dark:text-white"
+                  >
                     Published Date
                   </label>
                   <input
